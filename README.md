@@ -29,6 +29,7 @@
 </table>
 
 ## News
+**[2026-12-18]** The UltraMatch paper has been accepted to ICLR 2027!
 
 **[2026-11-24]** The UltraMatch code and [pretrained weights](https://github.com/JiajunLe/UltraMatch/releases/tag/v1.0.0) are now publicly available.
 
