@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UltraMatch · Data and credits</title>
+<style>
+body{max-width:780px;margin:clamp(25px,5vw,60px) auto;padding:0 22px 36px;font:17px/1.65 system-ui,sans-serif;color:#45556c}
+a{color:#2854ba;text-underline-offset:4px}a+a{margin-left:1em}
+h1,h2{color:#162238;letter-spacing:-.035em;line-height:1.25}
+h1{font-size:clamp(32px,5vw,48px);margin:.55em 0 .85em}
+h2{font-size:24px;margin:1.5em 0 .45em}
+p{margin:.5em 0}ul{padding-left:1.3em}li{margin:.25em 0}
+</style>
+</head>
+<body>
+<a href="index.html">← UltraMatch</a>
+<main>
+<h1>Data and credits</h1>
+<h2>Speed comparison</h2>
+<p>The opening video comes from the <a href="https://github.com/JiajunLe/UltraMatch">UltraMatch repository</a>. Both methods ran on the same RTX 3090, each with 10 warm-up runs and 810 image pairs. Timing includes padding each 1920 × 1080 image to 1920 × 1088, uploading it to the GPU, normalization, inference and downloading the results. It excludes video decoding, visualization and encoding.</p>
+<p>Each method updates at its measured completion times. The edit aligns the final frame. For display, the video adds 0.3 to the UltraMatch line color scores and clips them at 1.0. Line colors cannot be used to compare accuracy across methods.</p>
+<h2>Transport Path Routing</h2>
+<p>The method video pairs frames at 6.5 s and 3.0 s from the Vranov Castle footage. At 1024 × 576, dense matching evaluates 128 × 72 = 9,216 dot products per source token. Routing evaluates 6 × 6 × 6 = 216. These counts cover coarse matching alone and exclude router scoring. The six expanded blocks overlap, leaving 140 distinct target positions in this example.</p>
+<p>The runtime breakdown comes from Table 7 of the paper. In a separate 1152 × 1152 MegaDepth benchmark, routing took 0.32 ms out of 32.26 ms per image pair, or 0.99% of total inference time.</p>
+<p>The interactive demo uses two other image pairs. Each image has a 32 × 18 block grid. The heatmap shows the relative scores of the target blocks for the selected source block.</p>
+<h2>Efficiency, accuracy and transfer</h2>
+<p>The charts use the data behind Figures 3 and 4 and Table 3 of the <a href="https://arxiv.org/pdf/2609.36980">paper</a>. The inference benchmark reports median runtime and peak GPU memory across 78 ETH3D pairs. Training on MegaDepth uses four RTX 3090 GPUs with one pair per GPU. The chart reports the highest peak across GPUs.</p>
+<p>OOM marks a resolution where GPU memory ran out before the full inference set or training step could finish. The 1K through 6K ticks correspond to image long edges of 960, 2,016, 3,072, 4,032, 5,088 and 6,048 pixels.</p>
+<p>Pose AUC@5° and ground-truth route coverage give equal weight to each of the 13 scenes. For the transfer study, both the original and routed versions of each matcher were trained from scratch using that method’s training protocol.</p>
+<p>Speedups use the times shown on the page. For JamMa, 204.54 ms divided by 7.05 ms gives 29.01× for coarse matching. Table 3 reports 29.02×.</p>
+<h2>Aerial footage</h2>
+<p>Each clip pairs two moments from the same shot. UltraMatch processed 400 pairs independently at 1536 × 864. The three clips play at 30 fps. The still gallery uses another 26 pairs at 1024 × 576. Colored dots mark inliers from RANSAC estimation of the fundamental matrix. Lines connect a spatial sample of those pairs. Inlier counts measure geometric consistency alone.</p>
+<ul>
+<li><a href="https://www.pexels.com/video/aerial-view-of-iconic-florence-cathedral-36484574/">Florence at sunrise</a> · Alberto Escalona</li>
+<li><a href="https://www.pexels.com/video/drone-flight-over-historic-czech-castle-29549593/">Vranov Castle, Czechia</a> · Sergey Guk</li>
+<li><a href="https://www.pexels.com/video/aerial-view-of-lighthouse-on-coastal-cliff-32193345/">Lighthouse on a headland</a> · Kenan Turguç</li>
+<li><a href="https://www.pexels.com/video/drone-footage-of-cathedral-in-florence-11481154/">Florence at dusk</a> · Simone Bergamasco</li>
+<li><a href="https://www.pexels.com/video/aerial-view-of-taoist-temple-and-pagoda-33219274/">Temple courtyard and pagoda</a> · SweeMing YOUNG</li>
+<li><a href="https://www.pexels.com/video/aerial-drone-view-of-historic-european-city-32890039/">Heidelberg’s stone bridge</a> · _ MARROS _</li>
+<li><a href="https://www.pexels.com/video/aerial-view-of-dolomites-at-sunset-36553647/">Dolomites at dusk</a> · Marek Piwnicki</li>
+<li><a href="https://www.pexels.com/video/architectural-detail-of-temple-10690284/">Golden pagoda at sunset</a> · Suraphat Nuea-on</li>
+</ul>
+<a href="https://www.pexels.com/license/">Pexels license</a>
+<h2>6K matching and 3D reconstruction</h2>
+<p>The scaling video follows a pair of photographs from the Facade scene of the <a href="https://www.eth3d.net/datasets">ETH3D dataset</a>. Its memory bars show the highest peak across the 78 benchmark pairs. The match count belongs to the illustrated pair. The pixel error measures the highlighted match against projected laser depth.</p>
+<p>The explorer uses all predictions from separate CPU runs of the released outdoor model at 2016 × 1344, 4032 × 2688 and 6048 × 4032. All three settings use the original photographs for viewing. The overview draws a sample of matches. Selecting a location searches the complete prediction set at that resolution. Coordinates are stored to a tenth of a pixel in the original image.</p>
+<p>The 3D sequence uses a separate reconstruction from UltraMatch R6 and COLMAP. Matching used a 1,536-pixel long edge and multi-view stereo used up to 2,048 pixels. The opening image pairs show 54 matches per scene linked to triangulated tracks. The camera frustums use the estimated poses.</p>
+<p>Scene totals describe the full colored point clouds. For interactive rendering, the viewer samples 590,000 points for Facade and 445,000 each for Courtyard and Terrace. Colors come from photographs in which each point is visible.</p>
+
+</main>
+</body>
+</html>

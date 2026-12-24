@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UltraMatch · Transport Path Routing</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162238;--muted:#526077;--line:#dce1eb;--paper:#fff;--accent:#2854ba;--faint:#f1f4fb}
+body{margin:0 auto;background:var(--paper);color:var(--ink);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;max-width:1360px;padding:0 clamp(16px,4vw,54px) 36px;font-variant-numeric:tabular-nums}
+header,section{text-align:center}
+header{padding:clamp(24px,3.5vh,46px) 0 24px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(46px,5vw,72px);font-weight:770;letter-spacing:-.057em;line-height:1.08}
+header p{font-size:clamp(18px,2vw,26px);font-weight:500;letter-spacing:-.02em;margin:11px 0;text-wrap:balance;line-height:1.35}
+h2{font-size:clamp(27px,2.7vw,38px);line-height:1.3;font-weight:680;letter-spacing:-.036em;text-wrap:balance}
+.sub{font-size:clamp(16px,1.35vw,19px);color:var(--muted);margin:8px auto 22px;line-height:1.5;text-wrap:balance}
+.authors,.list,.bar,nav,.pillnav,.legend,.chart-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.authors{gap:3px 18px;font-size:clamp(14px,1.24vw,17px);margin:10px 0 17px;color:var(--muted)}
+.bar{justify-content:space-between}
+a{color:var(--accent);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}
+button,select,nav a,nav button{font:inherit;font-size:15px;font-weight:520;color:var(--ink);background:var(--paper);cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 15px;min-height:40px}
+button:hover,select:hover{background:var(--faint)}
+button[aria-pressed=true],button.play,nav a,nav button{background:var(--ink);color:white;border-color:var(--ink)}
+nav a,nav button{border-radius:30px;padding:7px 22px}
+nav a:hover,nav button:hover{background:var(--accent);text-decoration:none}
+#copyBib{min-width:10em}
+#bibtex{display:block;width:min(95%,800px);margin:16px auto 0;padding:14px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--faint);font:14px/1.5 ui-monospace,monospace;color:var(--ink);text-align:left}
+button:focus-visible,select:focus-visible,svg:focus-visible,a:focus-visible{outline:3px solid #7296df;outline-offset:3px}
+section{padding:clamp(36px,4.3vw,66px) 0;border-top:1px solid var(--line);scroll-margin-top:8px}
+canvas,video,img{display:block;width:100%;height:auto;max-width:100%;margin:auto}
+canvas,video{background:#101c23}
+[hidden]{display:none!important}
+#speed{padding-top:0;padding-bottom:clamp(34px,4.2vw,62px);border:0}
+#speedVideo{width:min(100%,1000px,max(700px,calc(145svh - 435px)));aspect-ratio:1920/1252}
+#method,#scaling{padding-block:clamp(16px,2vw,32px)}
+#movie,#scaleVideo{max-width:1110px;aspect-ratio:16/9;background:white}
+#mechanism .bar{margin:16px 0}
+@media(max-width:970px){#mechanism .bar{justify-content:center}}
+#mechanism .list{gap:8px}
+#mechanism button{font-size:14px;border-radius:6px;padding:7px 13px}
+#routes{cursor:crosshair;touch-action:manipulation}
+#routeResult{font-weight:570;color:var(--ink)}
+#heroVideo{aspect-ratio:2320/648}
+#player{max-height:65vh;object-fit:contain}
+#visualization .list{margin-bottom:20px}
+#cuts .list{margin-top:18px;margin-bottom:0}
+.pillnav{margin:21px auto 0;padding:1px 12px;border-radius:36px;gap:0;width:fit-content;max-width:100%;background:#f0f1f4;flex-wrap:nowrap}
+.pillnav button{display:grid;place-items:center;border:0;background:transparent;border-radius:20px;min-height:42px;padding:0;width:32px;transition:width .23s}
+.pillnav button::after{display:block;content:'';width:8px;height:8px;border-radius:10px;background:#777e86;transition:width .22s,background .22s}
+.pillnav button[aria-pressed=true]{width:54px}
+.pillnav button[aria-pressed=true]::after{width:35px;background:var(--ink)}
+.pillnav button:hover::after{background:var(--ink)}
+
+#modes button{border-radius:24px;padding-inline:21px}
+.legend{gap:10px 25px;margin:13px auto 22px;font-size:16px;line-height:1.3}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend svg{overflow:visible}
+.charts{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:24px;align-items:start}
+.charts figure{min-width:0}
+.charts figcaption{font-size:clamp(17px,1.44vw,21px);font-weight:650;line-height:1.32}
+.charts output{display:block;height:30px;padding-top:6px;color:var(--muted);font-size:15px}
+.charts output b{font-size:17px}
+.charts .legend{margin:13px 0 6px;font-size:14px;gap:6px 15px}
+.plot{display:block;width:100%;overflow:visible;font-size:13px;touch-action:pan-y;outline-offset:4px}
+.plot text{fill:var(--muted);pointer-events:none}
+.plot .cursor{stroke:#556384;stroke-dasharray:4 4;stroke-width:1.2}
+.plot .point{stroke-width:1.6}
+.plot .grid{stroke:#e0e5ee;stroke-width:1}
+.plot .axis{stroke:#8ea0a9;stroke-width:1}
+.plot .capacity{stroke:#97a6ac;stroke-width:1.4;stroke-dasharray:5 4}
+.plot .cap-label{font-size:12px;fill:#45556c}
+.plot .end{font-size:15px;font-weight:700}
+.plot .oom{font-weight:600;font-size:12px}
+.chart-tools{margin-top:20px}
+.chart-tools button{min-height:36px;padding:5px 14px;font-size:14px;border-radius:20px}
+.chart-tools button:first-child{background:var(--faint);border-color:transparent}
+.chart-tools button:hover{border-color:#adb9cd}
+.tables{margin-top:26px;text-align:left}
+.benchmark{position:relative}
+.readout{position:absolute;background:#162238f5;border-radius:10px;color:white;text-align:left;pointer-events:none;padding:12px 16px;font-size:15px;z-index:4;min-width:180px;max-width:100%}
+.readout div{display:flex;justify-content:space-between;gap:16px}
+.readout b{display:block;margin-bottom:3px}
+#transfer{--before:#91a0b8;--after:var(--accent)}
+#transfer .legend i{width:19px;height:8px;border-radius:3px}
+#transfer .legend span:first-child i{background:var(--before)}
+#transfer .legend span:last-child i{background:var(--after)}
+#transferRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:42px clamp(30px,4.2vw,62px)}
+.transfer-item{min-width:0;text-align:left}
+.transfer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.transfer-item h3{font-size:clamp(21px,1.8vw,25px);letter-spacing:-.035em}
+.gains{display:flex;align-items:center;gap:clamp(14px,2vw,30px);line-height:1.3;text-align:right}
+.gains span{color:var(--muted);font-size:clamp(13px,1.1vw,15px);font-weight:500}
+.gains b{display:block;font-size:clamp(22px,1.87vw,27px);letter-spacing:-.035em;color:var(--ink)}
+.gains span:last-child b{color:var(--accent)}
+.measure{display:grid;align-items:center;grid-template-columns:130px minmax(48px,1fr) 145px;gap:12px;margin-top:15px;font-size:15px;text-align:left}
+.measure .barset{display:grid;gap:4px}
+.measure .barset i{height:8px;background:var(--before);border-radius:0 4px 4px 0}
+.measure .barset i:last-child{background:var(--after);transform-origin:left}
+.measure .vals{text-align:right;white-space:nowrap;color:var(--muted)}
+.measure .vals b{color:var(--ink)}
+.measure .vals .down{color:#a64317}
+.measure.score{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;gap:6px 12px}
+.scroll{overflow-x:auto;margin:12px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:10px 12px}
+th{background:#f4f6fa;color:var(--muted)}th:first-child,td:first-child{text-align:left}
+th button{font:inherit;color:inherit;border:none;background:none;padding:0;min-height:30px}
+tr.focus,td.focus{color:var(--accent);font-weight:650;background:#eef3ff}
+
+@media(max-width:950px){
+  .charts{grid-template-columns:1fr;max-width:640px;margin:auto;gap:30px}
+  #transferRows{grid-template-columns:1fr;max-width:690px;margin:auto}
+}
+@media(max-width:670px){
+  header{padding-bottom:20px}
+  .authors{max-width:330px;margin:12px auto 16px;column-gap:14px}
+  .list,.bar,#mechanism .list{gap:6px}
+  #mechanism .bar{gap:10px}
+  #mechanism .bar,#mechanism .list{justify-content:center}
+  button,select,#mechanism button,#modes button{padding:7px 10px;font-size:14px}
+  nav{gap:6px}
+  nav a,nav button{padding:7px 11px;font-size:14px}
+  #copyBib{min-width:9em}
+  #speedVideo,#movie,#scaleVideo,#heroVideo{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
+  #routes{width:100%}
+
+  .pillnav{padding-inline:7px;margin-top:14px}
+  .pillnav button{width:clamp(25px,8vw,32px)}
+  .pillnav button[aria-pressed=true]{width:45px}
+  .legend{font-size:14px;gap:8px 15px}
+  .measure{font-size:14px;grid-template-columns:113px minmax(30px,1fr) auto;gap:7px}
+  .measure.score{gap:6px 12px}
+  .gains{gap:15px}
+  .transfer-item h3{font-size:19px}
+  .gains b{font-size:21px}
+  #routeResult{font-size:15px}
+  #sample,#toggle{max-width:100%}
+  .sub{margin-bottom:17px}
+}
+@media(max-width:510px){
+  .transfer-head{display:block}
+  .transfer-item h3{font-size:22px;margin-bottom:11px}
+  .gains{justify-content:space-between;text-align:left;gap:6px}
+  .gains span{font-size:13px}
+  .measure{grid-template-columns:1fr auto;row-gap:5px}
+  .measure .barset{grid-row:2;grid-column:1/-1;gap:3px}
+  .measure .barset i{height:6px}
+  .measure.score .vals{text-align:left}
+  .measure.score{font-size:13px}
+  .pillnav button{width:clamp(23px,7.8vw,32px)}
+}
+@media(max-width:400px){
+  nav a,nav button{padding:7px 8px;font-size:13px}
+  #copyBib{min-width:8.25em}
+}
+@media(max-width:355px){
+  nav{gap:4px}
+  nav a,nav button{padding:6px 5px;font-size:12px}
+  #copyBib{min-width:8em}
+  .gains span{font-size:12px}
+  .measure.score{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>UltraMatch</h1>
+  <p>Transport Path Routing for Ultra-Fast and Memory-Efficient Image Matching</p>
+  <div class="authors"><span>Jiajun Le</span><span>Yifan Lu</span><span>Zizhuo Li</span><span>Lei Cao</span><span>Junjun Jiang</span><span>Jiayi Ma</span></div>
+  <nav aria-label="Project resources">
+    <a href="https://arxiv.org/abs/2609.36980">Paper</a>
+    <a href="https://github.com/JiajunLe/UltraMatch">Code</a>
+    <a href="https://github.com/JiajunLe/UltraMatch/releases/tag/v1.0.0">Weights</a>
+    <button type="button" aria-live="polite" id="copyBib" aria-controls="bibtex">Copy BibTeX</button>
+  </nav>
+  <textarea id="bibtex" rows="7" aria-label="UltraMatch BibTeX citation" readonly hidden>@article{le2026ultramatch,
+  title={UltraMatch: Transport Path Routing for Ultra-Fast and Memory-Efficient Image Matching},
+  author={Le, Jiajun and Lu, Yifan and Li, Zizhuo and Cao, Lei and Jiang, Junjun and Ma, Jiayi},
+  journal={arXiv preprint arXiv:2609.36980},
+  year={2026}
+}</textarea>
+</header>
+<main>
+<section id="speed" aria-label="UltraMatch and ELoFTR speed comparison">
+  <video id="speedVideo" autoplay muted loop playsinline controls preload="auto" poster="speed-poster.jpg" src="speed-demo.mp4" aria-label="UltraMatch and ELoFTR matching 1080p pairs on the same RTX 3090"></video>
+</section>
+<section id="visualization">
+  <h2>Matching in the wild</h2>
+  <p id="shotTitle" class="sub"></p>
+  <div class="list" id="modes" aria-label="Display mode"></div>
+  <div id="sequences">
+    <video id="heroVideo" autoplay muted loop playsinline controls preload="none" data-src="hero-matches.mp4" data-poster="hero-poster.jpg" aria-label="Image matching across three aerial sequences"></video>
+    <div id="chShots" class="pillnav" role="group" aria-label="Choose an aerial sequence"></div>
+  </div>
+  <div id="cuts" hidden>
+    <canvas id="pair" width="2064" height="576" aria-label="Correspondences between two video frames"></canvas>
+    <video id="player" autoplay muted loop playsinline controls preload="none" aria-label="Source footage" hidden></video>
+    <div id="roll" class="pillnav" role="group" aria-label="Choose an image pair scene"></div>
+    <div class="list"><select id="sample" aria-label="Choose a frame pair"></select>
+      <select id="toggle" aria-label="Match density"><option value="320">320 lines</option><option value="900">900 lines</option><option value="-1">All inlier lines</option><option value="-2">Inlier points only</option><option value="0">Images only</option></select>
+      <button id="film">Play preview</button>
+    </div>
+  </div>
+</section>
+<section id="method" aria-label="Transport Path Routing">
+  <video id="movie" autoplay muted loop playsinline controls preload="none" data-src="transport-path-routing.mp4" data-poster="routing-poster.png" aria-label="Transport Path Routing from image blocks to final matches"></video>
+</section>
+<section id="mechanism">
+  <h2>Interactive routing</h2>
+  <p class="sub">Select a block on the left to see where UltraMatch searches on the right.</p>
+  <div class="bar"><div class="list" id="which"></div>
+    <div class="list"><div class="list" id="steps"></div><button id="playRoute" class="play">Play steps</button></div>
+  </div>
+  <canvas id="routes" width="2064" height="576" aria-label="Source block and its candidate regions in the target image"></canvas>
+  <div class="bar"><span id="routeResult" aria-live="polite"></span><div id="arrow" class="list"><button aria-label="Move source block left">←</button><button aria-label="Move source block up">↑</button><button aria-label="Move source block down">↓</button><button aria-label="Move source block right">→</button></div></div>
+</section>
+<section id="scaling" aria-label="Scaling to 6K">
+  <video id="scaleVideo" autoplay muted loop playsinline controls preload="none" data-src="scaling-challenge.mp4" data-poster="scaling-poster.jpg" aria-label="Peak memory as the input grows from 480 to 6,048 pixels on one RTX 3090"></video>
+</section>
+<section id="high">
+  <h2>Explore matching at 6K</h2>
+  <p class="sub" id="point"></p>
+  <div id="explorer"></div>
+  <div id="scene" class="pillnav" role="group" aria-label="Choose a 6K scene"></div>
+</section>
+<section id="metrics" class="benchmark">
+  <h2>Runtime and GPU memory</h2>
+  <p class="sub">ETH3D inference on one RTX 3090 · MegaDepth training on four RTX 3090 GPUs</p>
+  <div class="legend"></div>
+  <div class="charts"></div>
+  <div class="readout" hidden></div>
+</section>
+<section id="quality" class="benchmark">
+  <h2>Pose accuracy and route coverage</h2>
+  <p class="sub">ETH3D · 78 image pairs across 13 scenes</p>
+  <div class="charts"></div>
+  <div class="readout" hidden></div>
+</section>
+<section id="transfer" class="benchmark">
+  <h2>Routing in other matchers</h2>
+  <p class="sub">MegaDepth-1500 · 1152&nbsp;×&nbsp;1152 · RTX&nbsp;3090</p>
+  <div class="legend"><span><i></i>Original</span><span><i></i>With routing</span></div>
+  <div id="transferRows"></div>
+</section>
+<section id="reconstruction">
+  <h2>3D reconstruction</h2>
+  <p class="sub" id="state3d"></p>
+  <div id="viewer3d"></div>
+  <div id="cloudScene" class="pillnav" role="group" aria-label="Choose a reconstruction"></div>
+</section>
+</main>
+<script src="data/preview.js"></script>
+<script src="data/inliers.js"></script>
+<script src="data/benchmarks.js"></script>
+<script src="controls.js"></script>
+<script src="benchmarks.js"></script>
+<script src="explore.js"></script>
+<script src="reconstruction.js"></script>
+</body>
+</html>
